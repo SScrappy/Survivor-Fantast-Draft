@@ -69,6 +69,14 @@ export type RosterRow = {
   points: number;
 };
 
+export type Tribe = {
+  id: string;
+  season: string;
+  name: string;
+  color: string;
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -107,6 +115,12 @@ export type Database = {
         Update: Partial<Pick>;
         Relationships: [];
       };
+      tribes: {
+        Row: Tribe;
+        Insert: { season: string; name: string; color: string };
+        Update: Partial<Tribe>;
+        Relationships: [];
+      };
       hall_of_fame: {
         Row: HallOfFameEntry;
         Insert: { season: string; winner_profile_id: string };
@@ -142,6 +156,18 @@ export type Database = {
       };
       set_player_placement: {
         Args: { p_player_id: string; p_placement: number | null };
+        Returns: undefined;
+      };
+      upsert_tribe: {
+        Args: { p_season: string; p_name: string; p_color: string };
+        Returns: undefined;
+      };
+      delete_tribe: {
+        Args: { p_tribe_id: string };
+        Returns: undefined;
+      };
+      set_player_tribe: {
+        Args: { p_player_id: string; p_tribe: string | null };
         Returns: undefined;
       };
     };

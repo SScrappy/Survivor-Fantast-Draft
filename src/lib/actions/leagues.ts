@@ -135,6 +135,34 @@ export async function setPlayerPlacement(leagueId: string, playerId: string, pla
     p_placement: placement,
   });
 
-  revalidatePath(`/leagues/${leagueId}/rosters`);
+  revalidatePath(`/leagues/${leagueId}`, "layout");
+  return { error: error?.message ?? null };
+}
+
+export async function saveTribe(leagueId: string, season: string, name: string, color: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("upsert_tribe", {
+    p_season: season,
+    p_name: name,
+    p_color: color,
+  });
+  revalidatePath(`/leagues/${leagueId}`, "layout");
+  return { error: error?.message ?? null };
+}
+
+export async function removeTribe(leagueId: string, tribeId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_tribe", { p_tribe_id: tribeId });
+  revalidatePath(`/leagues/${leagueId}`, "layout");
+  return { error: error?.message ?? null };
+}
+
+export async function setPlayerTribe(leagueId: string, playerId: string, tribe: string | null) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_player_tribe", {
+    p_player_id: playerId,
+    p_tribe: tribe,
+  });
+  revalidatePath(`/leagues/${leagueId}`, "layout");
   return { error: error?.message ?? null };
 }

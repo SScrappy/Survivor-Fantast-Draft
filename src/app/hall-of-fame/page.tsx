@@ -50,7 +50,7 @@ export default async function HallOfFamePage({
     <div className="space-y-8 max-w-lg mx-auto">
       <div>
         <h1 className="text-2xl font-bold">🏆 Hall of Fame</h1>
-        <p className="text-neutral-600 text-sm">Past season winners.</p>
+        <p className="text-stone-600 text-sm">Past season winners.</p>
       </div>
 
       {error && (
@@ -60,14 +60,14 @@ export default async function HallOfFamePage({
       )}
 
       {sorted.length === 0 ? (
-        <p className="text-neutral-600">No winners recorded yet.</p>
+        <p className="text-stone-600">No winners recorded yet.</p>
       ) : (
-        <ol className="border border-neutral-200 rounded-lg bg-white divide-y divide-neutral-200">
+        <ol className="border border-stone-200 rounded-lg bg-white divide-y divide-stone-200">
           {sorted.map((entry) => (
             <li key={entry.id} className="flex items-center justify-between px-4 py-3">
               <span>
                 <span className="font-medium">{entry.season}</span>
-                <span className="text-neutral-500"> — won by </span>
+                <span className="text-stone-500"> — won by </span>
                 <span className="font-medium">{nameById.get(entry.winner_profile_id) ?? "Unknown"}</span>
               </span>
               {isOwner && <DeleteHallOfFameButton id={entry.id} />}

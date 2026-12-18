@@ -51,7 +51,7 @@ export default async function LeaguePage({
           <h1 className="text-2xl font-bold">{league.name}</h1>
           <StatusBadge status={league.status} />
         </div>
-        <p className="text-neutral-600 mt-1">
+        <p className="text-stone-600 mt-1">
           {league.season} · {league.num_drafters} drafters · {league.num_rounds} rounds
         </p>
       </div>
@@ -63,18 +63,27 @@ export default async function LeaguePage({
       )}
 
       {league.status === "pending" && isOwner && (
-        <div className="bg-white border border-neutral-200 rounded-lg p-4 max-w-sm">
+        <div className="bg-white border border-stone-200 rounded-lg p-4 max-w-sm">
           <h2 className="font-semibold mb-1">Invite drafters</h2>
-          <p className="text-sm text-neutral-600 mb-2">
+          <p className="text-sm text-stone-600 mb-2">
             Share this code — anyone with it can join from their dashboard.
           </p>
-          <code className="block bg-neutral-100 rounded-md px-3 py-2 text-lg tracking-widest text-center">
+          <code className="block bg-stone-100 rounded-md px-3 py-2 text-lg tracking-widest text-center">
             {league.invite_code}
           </code>
-          <p className="text-xs text-neutral-500 mt-2">
+          <p className="text-xs text-stone-500 mt-2">
             {members.length} / {league.num_drafters} joined
           </p>
         </div>
+      )}
+
+      {league.status === "pending" && isOwner && (
+        <Link
+          href={`/leagues/${league.id}/manage`}
+          className="inline-block border border-stone-300 bg-white rounded-lg px-4 py-2.5 text-sm font-semibold hover:bg-stone-100"
+        >
+          Set up tribes
+        </Link>
       )}
 
       {league.status === "pending" && (
@@ -102,13 +111,13 @@ export default async function LeaguePage({
                 </form>
               </>
             ) : (
-              <p className="text-neutral-600 text-sm">
+              <p className="text-stone-600 text-sm">
                 Waiting for {league.num_drafters - members.length} more drafter(s) to join before
                 you can set the order and start.
               </p>
             )
           ) : (
-            <p className="text-neutral-600 text-sm">
+            <p className="text-stone-600 text-sm">
               Waiting on the league owner to set the draft order and start the draft.
             </p>
           )}
@@ -116,30 +125,38 @@ export default async function LeaguePage({
       )}
 
       {league.status !== "pending" && (
-        <div className="flex gap-3">
+        <div className="grid grid-cols-2 sm:flex gap-3">
+          {isOwner && (
+            <Link
+              href={`/leagues/${league.id}/manage`}
+              className="col-span-2 sm:col-span-1 text-center bg-orange-600 text-white rounded-lg px-4 py-3 text-sm font-semibold hover:bg-orange-700"
+            >
+              Enter points & tribes
+            </Link>
+          )}
           <Link
             href={`/leagues/${league.id}/draft`}
-            className="bg-neutral-900 text-white rounded-md px-4 py-2 text-sm hover:bg-neutral-700"
+            className="text-center bg-stone-900 text-white rounded-lg px-4 py-3 text-sm font-semibold hover:bg-stone-700"
           >
             {league.status === "live" ? "Go to live draft" : "View draft recap"}
           </Link>
           <Link
             href={`/leagues/${league.id}/rosters`}
-            className="border border-neutral-300 rounded-md px-4 py-2 text-sm hover:bg-neutral-100"
+            className="text-center border border-stone-300 bg-white rounded-lg px-4 py-3 text-sm font-semibold hover:bg-stone-100"
           >
-            View rosters
+            Standings & rosters
           </Link>
         </div>
       )}
 
       <div>
         <h2 className="font-semibold mb-2">Members</h2>
-        <ul className="divide-y divide-neutral-200 border border-neutral-200 rounded-lg bg-white">
+        <ul className="divide-y divide-stone-200 border border-stone-200 rounded-lg bg-white">
           {members.map((m) => (
             <li key={m.id} className="flex items-center justify-between px-4 py-2.5 text-sm">
               <span>{m.displayName}</span>
               {m.draftPosition && (
-                <span className="text-neutral-500">Pick #{m.draftPosition}</span>
+                <span className="text-stone-500">Pick #{m.draftPosition}</span>
               )}
             </li>
           ))}
@@ -153,7 +170,7 @@ function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     pending: "bg-amber-100 text-amber-800",
     live: "bg-emerald-100 text-emerald-800",
-    complete: "bg-neutral-200 text-neutral-700",
+    complete: "bg-stone-200 text-stone-700",
   };
   return (
     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${styles[status] ?? ""}`}>

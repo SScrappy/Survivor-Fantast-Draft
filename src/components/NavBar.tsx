@@ -9,30 +9,31 @@ export default async function NavBar() {
   } = await supabase.auth.getUser();
 
   return (
-    <header className="border-b border-neutral-200 bg-white">
+    <header className="sticky top-0 z-20 bg-stone-950/95 backdrop-blur text-white border-b border-white/10">
       <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-        <Link href={user ? "/dashboard" : "/"} className="font-semibold tracking-tight">
-          🏝️ Survivor Fantasy Draft
+        <Link href={user ? "/dashboard" : "/"} className="font-bold tracking-tight whitespace-nowrap">
+          🔥 <span className="hidden sm:inline">Survivor Fantasy Draft</span><span className="sm:hidden">Survivor Draft</span>
         </Link>
-        <nav className="flex items-center gap-4">
+        <nav className="flex items-center gap-3 sm:gap-4">
           {user ? (
             <>
-              <Link href="/dashboard" className="text-sm text-neutral-600 hover:text-neutral-900">
-                My Leagues
+              <Link href="/dashboard" className="text-sm text-white/70 hover:text-white">
+                Leagues
               </Link>
-              <Link href="/hall-of-fame" className="text-sm text-neutral-600 hover:text-neutral-900">
-                Hall of Fame
+              <Link href="/hall-of-fame" className="text-sm text-white/70 hover:text-white">
+                <span className="hidden sm:inline">Hall of Fame</span>
+                <span className="sm:hidden">🏆 HoF</span>
               </Link>
               <SignOutButton />
             </>
           ) : (
             <>
-              <Link href="/login" className="text-sm text-neutral-600 hover:text-neutral-900">
+              <Link href="/login" className="text-sm text-white/70 hover:text-white">
                 Log in
               </Link>
               <Link
                 href="/signup"
-                className="text-sm bg-neutral-900 text-white px-3 py-1.5 rounded-md hover:bg-neutral-700"
+                className="text-sm bg-orange-600 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-orange-500"
               >
                 Sign up
               </Link>
