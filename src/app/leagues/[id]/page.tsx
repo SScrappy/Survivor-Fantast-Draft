@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { startDraft } from "@/lib/actions/leagues";
+import { setPickTimer, startDraft } from "@/lib/actions/leagues";
+import TonightsResults from "@/components/TonightsResults";
+import { tribeColorMap } from "@/lib/tribes";
+import { latestEpisode, type ScoredPick } from "@/lib/standings";
 import DraftOrderEditor from "@/components/DraftOrderEditor";
 
 export default async function LeaguePage({
@@ -44,6 +47,24 @@ export default async function LeaguePage({
   const isOwner = league.owner_id === user!.id;
   const isFull = members.length === league.num_drafters;
 
+  // Data for the "Episode N results" card.
+  const showResults = league.status !== "pending";
+  const [{ data: seasonPlayers }, { data: rosterRows }, { data: tribes }] = showResults
+    ? await Promise.all([
+        supabase
+          .from("players")
+          .select("id, name, tribe, photo_url, placement, eliminated_episode")
+          .eq("season", league.season),
+        supabase.from("rosters").select("*").eq("league_id", id),
+        supabase.from("tribes").select("name, color").eq("season", league.season),
+      ])
+    : [{ data: null }, { data: null }, { data: null }];
+  const episodeOf = new Map((seasonPlayers ?? []).map((p) => [p.id, p.eliminated_episode]));
+  const lastEp = latestEpisode(episodeOf);
+  const lastBoots = (seasonPlayers ?? [])
+    .filter((p) => p.eliminated_episode === lastEp && p.placement !== null)
+    .map((p) => ({ ...p, placement: p.placement! }));
+
   return (
     <div className="space-y-8">
       <div>
@@ -75,6 +96,36 @@ export default async function LeaguePage({
             {members.length} / {league.num_drafters} joined
           </p>
         </div>
+      )}
+
+      {league.status === "pending" && isOwner && (
+        <form
+          action={setPickTimer.bind(null, league.id)}
+          className="bg-white border border-stone-200 rounded-xl p-4 max-w-sm space-y-2"
+        >
+          <label htmlFor="pickSeconds" className="font-semibold block">
+            Pick timer
+          </label>
+          <p className="text-sm text-stone-600">A countdown for each pick so nobody holds up the draft.</p>
+          <div className="flex gap-2">
+            <select
+              id="pickSeconds"
+              name="pickSeconds"
+              defaultValue={league.pick_seconds ?? ""}
+              className="flex-1 border border-stone-300 rounded-lg px-3 py-2 text-base bg-white"
+            >
+              <option value="">No timer</option>
+              <option value="60">1 minute</option>
+              <option value="120">2 minutes</option>
+              <option value="300">5 minutes</option>
+              <option value="900">15 minutes</option>
+              <option value="3600">1 hour</option>
+            </select>
+            <button type="submit" className="bg-stone-900 text-white rounded-lg px-4 text-sm font-semibold">
+              Save
+            </button>
+          </div>
+        </form>
       )}
 
       {league.status === "pending" && isOwner && (
@@ -147,6 +198,17 @@ export default async function LeaguePage({
             Standings & rosters
           </Link>
         </div>
+      )}
+
+      {showResults && lastEp > 0 && lastBoots.length > 0 && (
+        <TonightsResults
+          episode={lastEp}
+          boots={lastBoots}
+          picks={(rosterRows ?? []) as ScoredPick[]}
+          episodeOf={episodeOf}
+          tribeColors={tribeColorMap(tribes)}
+          currentUserId={user!.id}
+        />
       )}
 
       <div>

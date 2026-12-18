@@ -35,7 +35,7 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
 
   const { data: players } = await supabase
     .from("players")
-    .select("id, name, season, tribe, photo_url, bio, placement, created_at")
+    .select("id, name, season, tribe, photo_url, bio, placement, eliminated_episode, created_at")
     .eq("season", league.season)
     .order("name", { ascending: true });
 
@@ -59,12 +59,15 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
         numRounds: league.num_rounds,
         season: league.season,
         name: league.name,
+        pickSeconds: league.pick_seconds,
+        turnStartedAt: league.turn_started_at,
       }}
       members={members}
       players={players ?? []}
       initialPicks={picks ?? []}
       currentUserId={user!.id}
       tribeColors={tribeColorMap(tribes)}
+      isOwner={league.owner_id === user!.id}
     />
   );
 }
