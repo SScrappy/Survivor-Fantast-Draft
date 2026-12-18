@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -35,16 +36,21 @@ export default async function DashboardPage({
       <section className="relative -mx-4 sm:mx-0 -mt-6 sm:mt-0 sm:rounded-2xl overflow-hidden text-white">
         <div
           aria-hidden
-          className="absolute inset-0 bg-cover bg-[center_70%]"
-          style={{ backgroundImage: "url(/island-bg.svg)" }}
+          className="absolute inset-0 bg-cover bg-[45%_60%]"
+          style={{ backgroundImage: "url(/island.webp)" }}
         />
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/10" />
-        <div className="relative px-5 pt-16 pb-5 sm:px-8 sm:pt-24 sm:pb-7 flex items-end justify-between gap-3">
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+        <div className="relative min-h-[210px] sm:min-h-[260px] px-5 pt-5 pb-5 sm:px-8 sm:pt-7 sm:pb-7 flex items-end justify-between gap-3">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-amber-300">
-              The tribe has spoken
-            </p>
-            <h1 className="text-3xl font-black tracking-tight">My Leagues</h1>
+            <Image
+              src="/survivor-52-logo.webp"
+              alt="Survivor 52"
+              width={900}
+              height={570}
+              priority
+              className="w-28 sm:w-36 h-auto mb-2 drop-shadow-[0_6px_16px_rgba(0,0,0,0.5)]"
+            />
+            <h1 className="text-3xl font-black tracking-tight drop-shadow">My Leagues</h1>
           </div>
           <Link
             href="/leagues/new"
