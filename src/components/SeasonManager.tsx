@@ -2,7 +2,15 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { removeTribe, saveTribe, setPlayerPlacement, setPlayerTribe } from "@/lib/actions/leagues";
+import {
+  removeTribe,
+  saveTribe,
+  setPlayerPhoto,
+  setPlayerResult,
+  setPlayerTribe,
+} from "@/lib/actions/leagues";
+import { createClient } from "@/lib/supabase/client";
+import Avatar from "@/components/Avatar";
 import { TRIBE_SWATCHES, colorFor, tribeColorMap } from "@/lib/tribes";
 import TribeChip from "@/components/TribeChip";
 
@@ -11,6 +19,8 @@ interface PlayerRow {
   name: string;
   tribe: string | null;
   placement: number | null;
+  eliminated_episode: number | null;
+  photo_url: string | null;
 }
 
 interface TribeRow {
@@ -19,7 +29,7 @@ interface TribeRow {
   color: string;
 }
 
-type Tab = "points" | "tribes";
+type Tab = "points" | "tribes" | "photos";
 
 export default function SeasonManager({
   leagueId,
@@ -40,6 +50,8 @@ export default function SeasonManager({
   const [newTribeName, setNewTribeName] = useState("");
   const [newTribeColor, setNewTribeColor] = useState<string>(TRIBE_SWATCHES[0].hex);
 
+  const latestEpisode = Math.max(0, ...players.map((p) => p.eliminated_episode ?? 0));
+  const [episode, setEpisode] = useState(Math.max(1, latestEpisode));
   const colors = tribeColorMap(tribes);
   const poolSize = players.length;
 
@@ -72,8 +84,8 @@ export default function SeasonManager({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-1 p-1 bg-white/80 border border-stone-200 rounded-xl">
-        {(["points", "tribes"] as const).map((t) => (
+      <div className="grid grid-cols-3 gap-1 p-1 bg-white/80 border border-stone-200 rounded-xl">
+        {(["points", "tribes", "photos"] as const).map((t) => (
           <button
             key={t}
             type="button"
@@ -82,7 +94,7 @@ export default function SeasonManager({
               tab === t ? "bg-stone-900 text-white" : "text-stone-600"
             }`}
           >
-            {t === "points" ? "Points" : "Tribes"}
+            {t === "points" ? "Points" : t === "tribes" ? "Tribes" : "Photos"}
           </button>
         ))}
       </div>
@@ -95,6 +107,32 @@ export default function SeasonManager({
 
       {tab === "points" ? (
         <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3 bg-stone-900 text-white rounded-xl px-4 py-3">
+            <div>
+              <div className="text-[11px] uppercase tracking-widest text-amber-300 font-semibold">
+                Recording boots for
+              </div>
+              <div className="text-lg font-bold">Episode {episode}</div>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                aria-label="Previous episode"
+                onClick={() => setEpisode((e) => Math.max(1, e - 1))}
+                className="w-11 h-11 rounded-lg bg-white/10 text-xl font-bold"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                aria-label="Next episode"
+                onClick={() => setEpisode((e) => e + 1)}
+                className="w-11 h-11 rounded-lg bg-white/10 text-xl font-bold"
+              >
+                +
+              </button>
+            </div>
+          </div>
           <p className="text-xs text-stone-500">
             First boot = 1 pt, Sole Survivor = {poolSize} pts. Next boot is worth{" "}
             <span className="font-semibold text-stone-700">{nextBoot} pt{nextBoot === 1 ? "" : "s"}</span>.
@@ -111,6 +149,13 @@ export default function SeasonManager({
                   }`}
                   style={color ? { boxShadow: `inset 4px 0 0 ${color}` } : undefined}
                 >
+                  <Avatar
+                    name={player.name}
+                    photoUrl={player.photo_url}
+                    color={color}
+                    size={36}
+                    out={player.placement !== null}
+                  />
                   <div className="flex-1 min-w-0">
                     <div
                       className={`font-medium truncate ${
@@ -119,7 +164,36 @@ export default function SeasonManager({
                     >
                       {player.name}
                     </div>
-                    {player.tribe && color && <TribeChip name={player.tribe} color={color} />}
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {player.tribe && color && <TribeChip name={player.tribe} color={color} />}
+                      {player.placement !== null && (
+                        <select
+                          aria-label={`Episode ${player.name} went home`}
+                          value={player.eliminated_episode ?? ""}
+                          disabled={pendingId === player.id}
+                          onChange={(e) =>
+                            run(player.id, () =>
+                              setPlayerResult(
+                                leagueId,
+                                player.id,
+                                player.placement,
+                                e.target.value ? Number(e.target.value) : null
+                              )
+                            )
+                          }
+                          className="text-xs border border-stone-300 rounded-md px-1.5 py-0.5 bg-white"
+                        >
+                          <option value="">Ep ?</option>
+                          {Array.from({ length: Math.max(episode, latestEpisode, 14) }, (_, i) => i + 1).map(
+                            (n) => (
+                              <option key={n} value={n}>
+                                Ep {n}
+                              </option>
+                            )
+                          )}
+                        </select>
+                      )}
+                    </div>
                   </div>
                   <select
                     aria-label={`Points for ${player.name}`}
@@ -127,7 +201,12 @@ export default function SeasonManager({
                     disabled={pendingId === player.id}
                     onChange={(e) =>
                       run(player.id, () =>
-                        setPlayerPlacement(leagueId, player.id, e.target.value ? Number(e.target.value) : null)
+                        setPlayerResult(
+                          leagueId,
+                          player.id,
+                          e.target.value ? Number(e.target.value) : null,
+                          episode
+                        )
                       )
                     }
                     className="shrink-0 w-32 border border-stone-300 rounded-lg px-2 py-2 text-base bg-white disabled:opacity-50"
@@ -150,6 +229,15 @@ export default function SeasonManager({
             })}
           </ul>
         </div>
+      ) : tab === "photos" ? (
+        <PhotoGrid
+          players={players}
+          colors={colors}
+          season={season}
+          pendingId={pendingId}
+          onSaved={(id, url) => run(id, () => setPlayerPhoto(leagueId, id, url))}
+          onError={setError}
+        />
       ) : (
         <div className="space-y-5">
           <div className="bg-white border border-stone-200 rounded-xl p-4 space-y-3">
@@ -279,6 +367,120 @@ export default function SeasonManager({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// Shrinks a phone photo to a 320px square JPEG before upload.
+async function toSquareJpeg(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const side = Math.min(bitmap.width, bitmap.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 320;
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(
+    bitmap,
+    (bitmap.width - side) / 2,
+    Math.max(0, (bitmap.height - side) / 2 - side * 0.1),
+    side,
+    side,
+    0,
+    0,
+    320,
+    320
+  );
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not read photo"))), "image/jpeg", 0.85)
+  );
+}
+
+function PhotoGrid({
+  players,
+  colors,
+  season,
+  pendingId,
+  onSaved,
+  onError,
+}: {
+  players: PlayerRow[];
+  colors: Record<string, string>;
+  season: string;
+  pendingId: string | null;
+  onSaved: (playerId: string, url: string | null) => void;
+  onError: (message: string) => void;
+}) {
+  const [uploadingId, setUploadingId] = useState<string | null>(null);
+
+  async function upload(player: PlayerRow, file: File) {
+    setUploadingId(player.id);
+    try {
+      const blob = await toSquareJpeg(file);
+      const supabase = createClient();
+      const folder = season.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const path = `${folder}/${player.id}-${crypto.randomUUID().slice(0, 8)}.jpg`;
+      const { error } = await supabase.storage
+        .from("castaways")
+        .upload(path, blob, { contentType: "image/jpeg", upsert: true });
+      if (error) throw error;
+      const { data } = supabase.storage.from("castaways").getPublicUrl(path);
+      onSaved(player.id, data.publicUrl);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploadingId(null);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-stone-500">
+        Tap a castaway to pick a photo from your phone. It&apos;s cropped to a square and shrunk
+        automatically. Shows up for every league drafting {season}.
+      </p>
+      <ul className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+        {[...players]
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map((player) => {
+            const busy = uploadingId === player.id || pendingId === player.id;
+            return (
+              <li key={player.id} className="text-center">
+                <label className={`block cursor-pointer ${busy ? "opacity-50" : ""}`}>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    disabled={busy}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = "";
+                      if (f) upload(player, f);
+                    }}
+                  />
+                  <span className="inline-block">
+                    <Avatar
+                      name={player.name}
+                      photoUrl={player.photo_url}
+                      color={colorFor(player.tribe, colors)}
+                      size={76}
+                    />
+                  </span>
+                  <span className="block text-xs font-medium mt-1.5 leading-tight line-clamp-2">
+                    {busy ? "Uploading…" : player.name}
+                  </span>
+                </label>
+                {player.photo_url && !busy && (
+                  <button
+                    type="button"
+                    onClick={() => onSaved(player.id, null)}
+                    className="text-[11px] text-stone-400 underline mt-0.5"
+                  >
+                    Remove
+                  </button>
+                )}
+              </li>
+            );
+          })}
+      </ul>
     </div>
   );
 }

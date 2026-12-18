@@ -18,7 +18,7 @@ export default async function ManagePage({ params }: { params: Promise<{ id: str
   const [{ data: players }, { data: tribes }] = await Promise.all([
     supabase
       .from("players")
-      .select("id, name, tribe, placement")
+      .select("id, name, tribe, placement, eliminated_episode, photo_url")
       .eq("season", league.season)
       .order("name", { ascending: true }),
     supabase
@@ -34,7 +34,7 @@ export default async function ManagePage({ params }: { params: Promise<{ id: str
         <Link href={`/leagues/${id}`} className="text-sm text-stone-500">
           ← {league.name}
         </Link>
-        <h1 className="text-2xl font-bold mt-1">Points & tribes</h1>
+        <h1 className="text-2xl font-bold mt-1">Commissioner tools</h1>
         <p className="text-stone-600 text-sm">{league.season}</p>
       </div>
       <SeasonManager

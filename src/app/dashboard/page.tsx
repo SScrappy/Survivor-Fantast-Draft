@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { joinLeagueByCode } from "@/lib/actions/leagues";
+import InstallHint from "@/components/InstallHint";
 
 export default async function DashboardPage({
   searchParams,
@@ -60,6 +61,8 @@ export default async function DashboardPage({
           </Link>
         </div>
       </section>
+
+      <InstallHint />
 
       {error && (
         <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2">

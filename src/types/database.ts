@@ -16,6 +16,8 @@ export type League = {
   num_rounds: number;
   status: LeagueStatus;
   invite_code: string;
+  pick_seconds: number | null;
+  turn_started_at: string | null;
   created_at: string;
 };
 
@@ -35,6 +37,7 @@ export type Player = {
   photo_url: string | null;
   bio: string | null;
   placement: number | null;
+  eliminated_episode: number | null;
   created_at: string;
 };
 
@@ -74,6 +77,15 @@ export type Tribe = {
   season: string;
   name: string;
   color: string;
+  created_at: string;
+};
+
+export type PushSubscriptionRow = {
+  id: string;
+  profile_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
   created_at: string;
 };
 
@@ -127,6 +139,12 @@ export type Database = {
         Update: Partial<HallOfFameEntry>;
         Relationships: [];
       };
+      push_subscriptions: {
+        Row: PushSubscriptionRow;
+        Insert: { profile_id: string; endpoint: string; p256dh: string; auth: string };
+        Update: Partial<PushSubscriptionRow>;
+        Relationships: [];
+      };
     };
     Views: {
       rosters: {
@@ -164,6 +182,26 @@ export type Database = {
       };
       delete_tribe: {
         Args: { p_tribe_id: string };
+        Returns: undefined;
+      };
+      set_player_result: {
+        Args: { p_player_id: string; p_placement: number | null; p_episode: number | null };
+        Returns: undefined;
+      };
+      set_player_photo: {
+        Args: { p_player_id: string; p_url: string | null };
+        Returns: undefined;
+      };
+      undo_last_pick: {
+        Args: { p_league_id: string };
+        Returns: undefined;
+      };
+      get_on_clock_subscriptions: {
+        Args: { p_league_id: string };
+        Returns: { profile_id: string; endpoint: string; p256dh: string; auth: string }[];
+      };
+      delete_push_subscription: {
+        Args: { p_endpoint: string };
         Returns: undefined;
       };
       set_player_tribe: {

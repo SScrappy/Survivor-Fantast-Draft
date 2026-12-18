@@ -9,7 +9,7 @@ export default async function NavBar() {
   } = await supabase.auth.getUser();
 
   return (
-    <header className="sticky top-0 z-20 bg-stone-950/95 backdrop-blur text-white border-b border-white/10">
+    <header className="sticky top-0 z-20 bg-stone-950/95 backdrop-blur text-white border-b border-white/10 pt-[env(safe-area-inset-top)]">
       <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
         <Link href={user ? "/dashboard" : "/"} className="font-bold tracking-tight whitespace-nowrap">
           🔥 <span className="hidden sm:inline">Survivor Fantasy Draft</span><span className="sm:hidden">Survivor Draft</span>
