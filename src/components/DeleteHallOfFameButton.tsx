@@ -17,7 +17,7 @@ export default function DeleteHallOfFameButton({ id }: { id: string }) {
         })
       }
       disabled={pending}
-      className="text-xs text-neutral-400 hover:text-red-600 disabled:opacity-50"
+      className="text-xs text-stone-400 hover:text-red-600 disabled:opacity-50"
     >
       Remove
     </button>

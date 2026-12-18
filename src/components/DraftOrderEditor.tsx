@@ -56,7 +56,7 @@ export default function DraftOrderEditor({
           {error}
         </p>
       )}
-      <ul className="divide-y divide-neutral-200 border border-neutral-200 rounded-lg bg-white">
+      <ul className="divide-y divide-stone-200 border border-stone-200 rounded-lg bg-white">
         {members.map((m) => (
           <li key={m.id} className="flex items-center justify-between px-4 py-2.5">
             <span>{m.displayName}</span>
@@ -68,7 +68,7 @@ export default function DraftOrderEditor({
                   [m.id]: e.target.value ? Number(e.target.value) : null,
                 }))
               }
-              className="border border-neutral-300 rounded-md px-2 py-1 text-sm"
+              className="border border-stone-300 rounded-md px-2 py-1 text-sm"
             >
               <option value="">—</option>
               {positionOptions.map((p) => (
@@ -84,20 +84,20 @@ export default function DraftOrderEditor({
         <button
           onClick={randomize}
           disabled={pending}
-          className="border border-neutral-300 rounded-md px-3 py-2 text-sm hover:bg-neutral-100 disabled:opacity-50"
+          className="border border-stone-300 rounded-md px-3 py-2 text-sm hover:bg-stone-100 disabled:opacity-50"
         >
           Randomize order
         </button>
         <button
           onClick={save}
           disabled={pending || !isComplete}
-          className="bg-neutral-900 text-white rounded-md px-3 py-2 text-sm hover:bg-neutral-700 disabled:opacity-50"
+          className="bg-stone-900 text-white rounded-md px-3 py-2 text-sm hover:bg-stone-700 disabled:opacity-50"
         >
           Save draft order
         </button>
       </div>
       {!isComplete && (
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-stone-500">
           Assign every drafter a unique pick number before saving.
         </p>
       )}

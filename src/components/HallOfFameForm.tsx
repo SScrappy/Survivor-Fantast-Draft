@@ -36,13 +36,13 @@ export default function HallOfFameForm({
           name="season"
           placeholder="Survivor 48"
           required
-          className="flex-1 border border-neutral-300 rounded-md px-3 py-2 text-sm"
+          className="flex-1 border border-stone-300 rounded-md px-3 py-2 text-sm"
         />
         <select
           name="winnerProfileId"
           required
           defaultValue=""
-          className="flex-1 border border-neutral-300 rounded-md px-3 py-2 text-sm"
+          className="flex-1 border border-stone-300 rounded-md px-3 py-2 text-sm"
         >
           <option value="" disabled>
             Winner
@@ -56,7 +56,7 @@ export default function HallOfFameForm({
         <button
           type="submit"
           disabled={pending}
-          className="bg-neutral-900 text-white px-3 py-2 rounded-md text-sm hover:bg-neutral-700 disabled:opacity-50"
+          className="bg-stone-900 text-white px-3 py-2 rounded-md text-sm hover:bg-stone-700 disabled:opacity-50"
         >
           Add
         </button>

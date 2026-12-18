@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import DraftBoard from "@/components/DraftBoard";
+import { tribeColorMap } from "@/lib/tribes";
 
 export default async function DraftPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -44,6 +45,11 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
     .eq("league_id", id)
     .order("pick_number", { ascending: true });
 
+  const { data: tribes } = await supabase
+    .from("tribes")
+    .select("name, color")
+    .eq("season", league.season);
+
   return (
     <DraftBoard
       league={{
@@ -58,6 +64,7 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
       players={players ?? []}
       initialPicks={picks ?? []}
       currentUserId={user!.id}
+      tribeColors={tribeColorMap(tribes)}
     />
   );
 }

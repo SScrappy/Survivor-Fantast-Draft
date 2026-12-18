@@ -31,7 +31,7 @@ export default async function LoginPage({
             name="email"
             type="email"
             required
-            className="w-full border border-neutral-300 rounded-md px-3 py-2"
+            className="w-full border border-stone-300 rounded-md px-3 py-2"
           />
         </div>
         <div>
@@ -43,17 +43,17 @@ export default async function LoginPage({
             name="password"
             type="password"
             required
-            className="w-full border border-neutral-300 rounded-md px-3 py-2"
+            className="w-full border border-stone-300 rounded-md px-3 py-2"
           />
         </div>
         <button
           type="submit"
-          className="w-full bg-neutral-900 text-white rounded-md py-2.5 hover:bg-neutral-700"
+          className="w-full bg-stone-900 text-white rounded-md py-2.5 hover:bg-stone-700"
         >
           Log in
         </button>
       </form>
-      <p className="text-sm text-neutral-600 mt-4">
+      <p className="text-sm text-stone-600 mt-4">
         No account yet?{" "}
         <Link href="/signup" className="underline">
           Sign up

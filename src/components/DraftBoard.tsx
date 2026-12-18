@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import type { LeagueStatus, Pick, Player } from "@/types/database";
+import TribeChip from "@/components/TribeChip";
+import { colorFor, type TribeColorMap } from "@/lib/tribes";
 
 interface Member {
   id: string;
@@ -18,6 +20,7 @@ export default function DraftBoard({
   players,
   initialPicks,
   currentUserId,
+  tribeColors,
 }: {
   league: {
     id: string;
@@ -31,6 +34,7 @@ export default function DraftBoard({
   players: Player[];
   initialPicks: Pick[];
   currentUserId: string;
+  tribeColors: TribeColorMap;
 }) {
   const [picks, setPicks] = useState<Pick[]>(initialPicks);
   const [status, setStatus] = useState<LeagueStatus>(league.status);
@@ -128,7 +132,7 @@ export default function DraftBoard({
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">{league.name}</h1>
-        <p className="text-neutral-600 text-sm">
+        <p className="text-stone-600 text-sm">
           {league.season} · Round {round} of {league.numRounds} · Pick {Math.min(picksMade + 1, totalPicks)} of{" "}
           {totalPicks}
         </p>
@@ -148,13 +152,13 @@ export default function DraftBoard({
           </Link>
         </div>
       ) : status !== "live" ? (
-        <p className="text-neutral-600">This draft hasn&apos;t started yet.</p>
+        <p className="text-stone-600">This draft hasn&apos;t started yet.</p>
       ) : (
         <div
           className={`rounded-md px-4 py-3 border ${
             isMyTurn
               ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-              : "bg-neutral-100 border-neutral-200 text-neutral-700"
+              : "bg-stone-100 border-stone-200 text-stone-700"
           }`}
         >
           {isMyTurn ? (
@@ -172,25 +176,33 @@ export default function DraftBoard({
         <div className="md:col-span-2 space-y-3">
           <h2 className="font-semibold">Available castaways</h2>
           <div className="grid sm:grid-cols-2 gap-3">
-            {availablePlayers.map((player) => (
+            {availablePlayers.map((player) => {
+              const color = colorFor(player.tribe, tribeColors);
+              return (
               <button
                 key={player.id}
                 onClick={() => makePick(player.id)}
                 disabled={!isMyTurn || pendingPlayerId !== null}
-                className="text-left border border-neutral-200 rounded-lg p-3 bg-white hover:border-neutral-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="text-left border border-stone-200 rounded-xl p-3 pl-4 bg-white hover:border-stone-400 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                style={color ? { boxShadow: `inset 5px 0 0 ${color}` } : undefined}
               >
                 <div className="font-medium">
                   {player.name}
                   {pendingPlayerId === player.id && (
-                    <span className="text-neutral-400"> — picking…</span>
+                    <span className="text-stone-400"> — picking…</span>
                   )}
                 </div>
-                {player.tribe && <div className="text-xs text-neutral-500">{player.tribe} tribe</div>}
-                {player.bio && <div className="text-xs text-neutral-500 mt-1">{player.bio}</div>}
+                {player.tribe && color && (
+                  <div className="mt-1">
+                    <TribeChip name={player.tribe} color={color} />
+                  </div>
+                )}
+                {player.bio && <div className="text-xs text-stone-500 mt-1">{player.bio}</div>}
               </button>
-            ))}
+              );
+            })}
             {availablePlayers.length === 0 && (
-              <p className="text-sm text-neutral-500">No castaways left.</p>
+              <p className="text-sm text-stone-500">No castaways left.</p>
             )}
           </div>
         </div>
@@ -198,7 +210,7 @@ export default function DraftBoard({
         <div className="space-y-6">
           <div>
             <h2 className="font-semibold mb-2">Draft order</h2>
-            <ol className="border border-neutral-200 rounded-lg bg-white divide-y divide-neutral-200">
+            <ol className="border border-stone-200 rounded-lg bg-white divide-y divide-stone-200">
               {members.map((m) => (
                 <li
                   key={m.id}
@@ -216,18 +228,26 @@ export default function DraftBoard({
 
           <div>
             <h2 className="font-semibold mb-2">Recent picks</h2>
-            <ul className="border border-neutral-200 rounded-lg bg-white divide-y divide-neutral-200 max-h-96 overflow-y-auto">
+            <ul className="border border-stone-200 rounded-lg bg-white divide-y divide-stone-200 max-h-96 overflow-y-auto">
               {orderedPicks.map((pick) => (
                 <li key={pick.id} className="px-3 py-2 text-sm">
-                  <span className="text-neutral-500">#{pick.pick_number}</span>{" "}
+                  <span className="text-stone-500">#{pick.pick_number}</span>{" "}
                   <span className="font-medium">
                     {memberByProfileId.get(pick.profile_id)?.displayName ?? "Someone"}
                   </span>{" "}
-                  drafted {playerById.get(pick.player_id)?.name ?? "a castaway"}
+                  drafted{" "}
+                  <span
+                    style={{
+                      color: colorFor(playerById.get(pick.player_id)?.tribe, tribeColors) ?? undefined,
+                    }}
+                    className="font-medium"
+                  >
+                    {playerById.get(pick.player_id)?.name ?? "a castaway"}
+                  </span>
                 </li>
               ))}
               {orderedPicks.length === 0 && (
-                <li className="px-3 py-2 text-sm text-neutral-500">No picks yet.</li>
+                <li className="px-3 py-2 text-sm text-stone-500">No picks yet.</li>
               )}
             </ul>
           </div>

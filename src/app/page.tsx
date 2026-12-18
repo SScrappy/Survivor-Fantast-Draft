@@ -13,25 +13,39 @@ export default async function Home() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto text-center py-16 space-y-6">
-      <h1 className="text-4xl font-bold tracking-tight">Draft your Survivor season.</h1>
-      <p className="text-neutral-600 text-lg">
-        Create a league, invite your friends, and live-draft real castaways from the current
-        Survivor season. Snake draft order, real-time picks, full rosters — all season long.
-      </p>
-      <div className="flex items-center justify-center gap-3">
-        <Link
-          href="/signup"
-          className="bg-neutral-900 text-white px-5 py-2.5 rounded-md hover:bg-neutral-700"
-        >
-          Get started
-        </Link>
-        <Link
-          href="/login"
-          className="border border-neutral-300 px-5 py-2.5 rounded-md hover:bg-neutral-100"
-        >
-          Log in
-        </Link>
+    <div className="relative -mx-4 -my-6 sm:-my-8 min-h-[calc(100svh-57px)] flex items-end sm:items-center overflow-hidden">
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-cover bg-[28%_center] sm:bg-center"
+        style={{ backgroundImage: "url(/island-bg.svg)" }}
+      />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+
+      <div className="relative w-full max-w-2xl mx-auto px-6 pb-14 sm:pb-0 text-white space-y-5 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-amber-300">
+          Outdraft · Outpick · Outlast
+        </p>
+        <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-tight drop-shadow">
+          Draft your Survivor season.
+        </h1>
+        <p className="text-white/85 text-base sm:text-lg">
+          Create a league, invite your friends, and live-draft the castaways. Snake order,
+          real-time picks, standings all season long.
+        </p>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
+          <Link
+            href="/signup"
+            className="bg-orange-600 text-white font-semibold px-6 py-3.5 rounded-xl hover:bg-orange-500 shadow-lg shadow-orange-900/40"
+          >
+            Get started
+          </Link>
+          <Link
+            href="/login"
+            className="bg-white/10 backdrop-blur border border-white/30 font-semibold px-6 py-3.5 rounded-xl hover:bg-white/20"
+          >
+            Log in
+          </Link>
+        </div>
       </div>
     </div>
   );
